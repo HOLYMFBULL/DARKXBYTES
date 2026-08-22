@@ -497,20 +497,4 @@ async def main():
         if os.path.exists("temp_session.session"):
             os.remove("temp_session.session")
     
-    await process_account()
-
-if __name__ == "__main__":
-    try:
-        verify_license()
-        asyncio.run(main())
-        
-    except KeyboardInterrupt:
-        print(f"\n{Y}[!] Stopped by user{RES}")
-    except Exception as e:
-        print(f"\n{R}[!] Error: {e}{RES}")
-    finally:
-        for f in glob.glob("*.session"):
-            try:
-                os.remove(f)
-            except:
-                pass
+    await proce
