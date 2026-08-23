@@ -1,12 +1,20 @@
+import sys
+import requests
 import asyncio
 import urllib.parse
 import json
 import os
-import requests
 import time
 from datetime import datetime, timedelta
 from typing import Optional, Dict
 from telethon import TelegramClient, functions, types
+
+# ---------------------------------------------------------
+# LICENSE CONFIGURATION
+# ---------------------------------------------------------
+API_BASE_URL = "https://darkxbytes.pages.dev"  # Your license server URL
+SCRIPT_ID = "d490deff-2fb9-405a-8e0f-5140cddd2aea"  # Your script UUID
+# ---------------------------------------------------------
 
 # --- COLORS ---
 R = '\033[91m'
@@ -20,10 +28,45 @@ GR = '\033[90m'
 BOLD = '\033[1m'
 END = '\033[0m'
 
-# --- CONFIG ---
+# --- TELEGRAM CONFIG ---
 API_HASH = 'fb06985ea797ac51aaa1e6d1168ceaaa'
 API_ID = '35898257'
 BOT_USERNAME = 'TonSparks_bot'
+
+def verify_license():
+    """Verify license key before running the bot"""
+    print(f"\n{BOLD}{C}═══ 🔒 LICENSE VERIFICATION ═══{END}\n")
+    
+    license_key = input(f"{Y}🔑 Enter License Key: {END}").strip()
+    
+    if not license_key:
+        print(f"{R}❌ License key cannot be empty.{END}")
+        sys.exit(1)
+    
+    print(f"{B}⏳ Verifying...{END}")
+    
+    url = f"{API_BASE_URL}/api/license/verify"
+    payload = {
+        "license": license_key,
+        "script_id": SCRIPT_ID
+    }
+    
+    try:
+        response = requests.post(url, json=payload, timeout=10)
+        
+        if response.status_code == 200 and response.json().get("valid"):
+            print(f"\n{G}✅ Access Granted! License is valid.{END}")
+            return True
+        elif response.status_code == 401:
+            print(f"\n{R}❌ Invalid or expired license.{END}")
+            sys.exit(1)
+        else:
+            print(f"\n{R}❌ Verification failed (Code: {response.status_code}){END}")
+            sys.exit(1)
+            
+    except requests.exceptions.RequestException:
+        print(f"\n{R}⚠️ Connection Error: Cannot reach server.{END}")
+        sys.exit(1)
 
 class TonSparkBot:
     def __init__(self, telegram_id: str, init_data: str):
@@ -185,7 +228,7 @@ class TonSparkBot:
         return None
     
     def run_full_cycle(self):
-        print(f"\n{BOLD}{C}═══ TON SPARK FARM ═══{END}\n")
+        print(f"\n{BOLD}{C}═══ ⚡ TON SPARK FARM ⚡ ═══{END}\n")
         
         # Daily
         print(f"{BOLD}📅 Daily{END}")
@@ -214,15 +257,15 @@ class TonSparkBot:
         # Stats
         self.get_user_stats()
         
-        print(f"\n{BOLD}{G}═══ COMPLETE ═══{END}")
+        print(f"\n{BOLD}{G}═══ ✅ COMPLETE ✅ ═══{END}")
         print(f"{G}💰 Earned:{END} {self.stats['gold_earned']:,} Gold")
         print(f"{C}📺 Ads:{END} {self.stats['ads_watched']}")
         print(f"{P}🎮 Games:{END} {self.stats['games_played']}")
         print(f"{Y}⚡ Lightning:{END} {self.stats['lightning_claimed']}")
 
 async def extract_and_run():
-    print(f"\n{BOLD}{C}═══ TON SPARK AUTO ═══{END}\n")
-    print(f"{G}🤖 Bot: @{BOT_USERNAME}{END}")
+    print(f"\n{BOLD}{C}═══ 🤖 TON SPARK AUTO 🤖 ═══{END}\n")
+    print(f"{G}📱 Bot: @{BOT_USERNAME}{END}")
     
     client = TelegramClient('session_auth', API_ID, API_HASH)
     await client.start()
@@ -291,10 +334,18 @@ async def extract_and_run():
     finally:
         await client.disconnect()
 
-if __name__ == "__main__":
+def main():
+    # 1. License verification first
+    verify_license()
+    
+    # 2. Run the bot
     try:
         asyncio.run(extract_and_run())
     except KeyboardInterrupt:
-        print(f"\n{Y}⏹️ Stopped{END}")
+        print(f"\n{Y}⏹️ Stopped by user{END}")
     except Exception as e:
-        print(f"{R}❌ {e}{END}")
+        print(f"{R}❌ Fatal Error: {e}{END}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
